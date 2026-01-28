@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Robot Combat - Giant Robot vs Soldiers</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+    <div id="ui">
+      <div id="hp-container">
+        <div id="hp-label">HP</div>
+        <div id="hp-bar-bg">
+          <div id="hp-bar"></div>
+        </div>
+      </div>
+      <div id="wave-counter">Wave: 1/5</div>
+      <div id="cooldown-container">
+        <div id="cooldown-label">SHOCKWAVE [RMB]</div>
+        <div id="cooldown-bar-bg">
+          <div id="cooldown-bar"></div>
+        </div>
+      </div>
+      <div id="controls-hint">
+        WASD: Move | Shift: Sprint | Space: Jump | LMB: Punch | RMB: Shockwave | E: Grab/Throw
+      </div>
+    </div>
+    <div id="overlay" class="hidden">
+      <div id="overlay-text">YOU WIN!</div>
+      <button id="restart-btn">Play Again</button>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

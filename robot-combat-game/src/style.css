@@ -1,0 +1,162 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+#game-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+#game-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#ui {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px;
+  pointer-events: none;
+  user-select: none;
+}
+
+#hp-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+#hp-label {
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+}
+
+#hp-bar-bg {
+  width: 300px;
+  height: 25px;
+  background: rgba(0,0,0,0.6);
+  border: 2px solid #fff;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+#hp-bar {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to bottom, #4f4, #2a2);
+  transition: width 0.2s ease;
+}
+
+#wave-counter {
+  color: #fff;
+  font-size: 24px;
+  font-weight: bold;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+  margin-bottom: 10px;
+}
+
+#cooldown-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#cooldown-label {
+  color: #aaf;
+  font-size: 14px;
+  font-weight: bold;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+}
+
+#cooldown-bar-bg {
+  width: 150px;
+  height: 15px;
+  background: rgba(0,0,0,0.6);
+  border: 2px solid #aaf;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+#cooldown-bar {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to bottom, #88f, #44a);
+  transition: width 0.1s ease;
+}
+
+#controls-hint {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  color: rgba(255,255,255,0.7);
+  font-size: 12px;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+}
+
+#overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.8);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+#overlay.hidden {
+  display: none;
+}
+
+#overlay-text {
+  color: #fff;
+  font-size: 72px;
+  font-weight: bold;
+  text-shadow: 4px 4px 8px rgba(0,0,0,0.8);
+  margin-bottom: 30px;
+}
+
+#overlay-text.win {
+  color: #4f4;
+}
+
+#overlay-text.lose {
+  color: #f44;
+}
+
+#restart-btn {
+  padding: 15px 40px;
+  font-size: 24px;
+  background: #446;
+  color: #fff;
+  border: 3px solid #fff;
+  border-radius: 8px;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 0.2s ease;
+}
+
+#restart-btn:hover {
+  background: #668;
+  transform: scale(1.05);
+}
