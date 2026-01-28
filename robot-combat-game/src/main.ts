@@ -836,17 +836,26 @@ class Game {
   private gameOver = false;
 
   // UI Elements
-  private hpBar: HTMLElement;
-  private waveCounter: HTMLElement;
-  private cooldownBar: HTMLElement;
-  private overlay: HTMLElement;
-  private overlayText: HTMLElement;
-  private restartBtn: HTMLElement;
+  private hpBar!: HTMLElement;
+  private waveCounter!: HTMLElement;
+  private cooldownBar!: HTMLElement;
+  private overlay!: HTMLElement;
+  private overlayText!: HTMLElement;
+  private restartBtn!: HTMLElement;
 
   constructor() {
     // Renderer
     const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
+    if (!canvas) {
+      console.error('Canvas element not found');
+      throw new Error('Canvas not found');
+    }
+
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    if (!this.renderer) {
+      console.error('Failed to create WebGL renderer');
+      throw new Error('WebGL not supported');
+    }
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
@@ -859,6 +868,7 @@ class Game {
 
     // Camera
     this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 500);
+    this.camera.position.set(0, CONFIG.CAMERA_HEIGHT, CONFIG.CAMERA_DISTANCE);
 
     // Lighting
     const ambient = new THREE.AmbientLight(0x404060, 0.6);
@@ -903,13 +913,25 @@ class Game {
     // Spawn cars
     this.spawnCars();
 
-    // UI
-    this.hpBar = document.getElementById('hp-bar')!;
-    this.waveCounter = document.getElementById('wave-counter')!;
-    this.cooldownBar = document.getElementById('cooldown-bar')!;
-    this.overlay = document.getElementById('overlay')!;
-    this.overlayText = document.getElementById('overlay-text')!;
-    this.restartBtn = document.getElementById('restart-btn')!;
+    // UI - with null checks
+    const hpBar = document.getElementById('hp-bar');
+    const waveCounter = document.getElementById('wave-counter');
+    const cooldownBar = document.getElementById('cooldown-bar');
+    const overlay = document.getElementById('overlay');
+    const overlayText = document.getElementById('overlay-text');
+    const restartBtn = document.getElementById('restart-btn');
+
+    if (!hpBar || !waveCounter || !cooldownBar || !overlay || !overlayText || !restartBtn) {
+      console.error('Missing UI elements');
+      return;
+    }
+
+    this.hpBar = hpBar;
+    this.waveCounter = waveCounter;
+    this.cooldownBar = cooldownBar;
+    this.overlay = overlay;
+    this.overlayText = overlayText;
+    this.restartBtn = restartBtn;
 
     this.restartBtn.addEventListener('click', () => this.restart());
 
@@ -1043,10 +1065,13 @@ class Game {
           if (!soldier.isActive()) continue;
           const distance = car.getPosition().distanceTo(soldier.getPosition());
           if (distance < 3) {
+            const wasActive = soldier.isActive();
             soldier.takeDamage(CONFIG.THROW_DAMAGE);
-            const knockDir = soldier.getPosition().sub(car.getPosition());
+            const knockDir = soldier.getPosition().clone().sub(car.getPosition());
             soldier.applyKnockback(knockDir, 5);
-            this.soldiersRemaining--;
+            if (wasActive && !soldier.isActive()) {
+              this.soldiersRemaining--;
+            }
           }
         }
       }
@@ -1085,10 +1110,13 @@ class Game {
           if (!soldier.isActive()) continue;
           const distance = soldier.getPosition().distanceTo(punchCenter);
           if (distance < CONFIG.ROBOT_PUNCH_RANGE) {
+            const wasActive = soldier.isActive();
             soldier.takeDamage(CONFIG.ROBOT_PUNCH_DAMAGE);
-            const knockDir = soldier.getPosition().sub(robotPos);
+            const knockDir = soldier.getPosition().clone().sub(robotPos);
             soldier.applyKnockback(knockDir, 8);
-            this.soldiersRemaining--;
+            if (wasActive && !soldier.isActive()) {
+              this.soldiersRemaining--;
+            }
           }
         }
       }
@@ -1108,10 +1136,13 @@ class Game {
           if (!soldier.isActive()) continue;
           const distance = soldier.getPosition().distanceTo(robotPos);
           if (distance < CONFIG.ROBOT_SHOCKWAVE_RANGE) {
+            const wasActive = soldier.isActive();
             soldier.takeDamage(CONFIG.ROBOT_SHOCKWAVE_DAMAGE);
-            const knockDir = soldier.getPosition().sub(robotPos);
+            const knockDir = soldier.getPosition().clone().sub(robotPos);
             soldier.applyKnockback(knockDir, 15);
-            this.soldiersRemaining--;
+            if (wasActive && !soldier.isActive()) {
+              this.soldiersRemaining--;
+            }
           }
         }
       }
@@ -1275,11 +1306,12 @@ class Game {
     let lastTime = performance.now();
 
     const loop = () => {
-      const currentTime = performance.now();
-      const dt = Math.min((currentTime - lastTime) / 1000, 0.1); // Cap delta time
-      lastTime = currentTime;
+      try {
+        const currentTime = performance.now();
+        const dt = Math.min((currentTime - lastTime) / 1000, 0.1); // Cap delta time
+        lastTime = currentTime;
 
-      if (!this.gameOver) {
+        if (!this.gameOver) {
         // Handle wave delay
         if (this.waveDelay > 0) {
           this.waveDelay -= dt;
@@ -1332,6 +1364,9 @@ class Game {
 
       // Render
       this.renderer.render(this.scene, this.camera);
+      } catch (error) {
+        console.error('Game loop error:', error);
+      }
 
       requestAnimationFrame(loop);
     };
@@ -1341,4 +1376,15 @@ class Game {
 }
 
 // Start the game
-new Game();
+try {
+  new Game();
+} catch (error) {
+  console.error('Failed to start game:', error);
+  const overlay = document.getElementById('overlay');
+  const overlayText = document.getElementById('overlay-text');
+  if (overlay && overlayText) {
+    overlay.classList.remove('hidden');
+    overlayText.textContent = 'Error starting game - check console';
+    overlayText.className = 'lose';
+  }
+}
